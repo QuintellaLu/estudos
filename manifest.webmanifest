@@ -1,0 +1,9 @@
+{
+  "name": "Meus Estudos",
+  "short_name": "Estudos",
+  "start_url": "./#painel",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#2f5d8a",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
