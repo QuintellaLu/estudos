@@ -1,0 +1,9 @@
+{
+  "name": "Estudos da Veronica",
+  "short_name": "Veronica",
+  "start_url": "./#painel",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#1f7a6d",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
