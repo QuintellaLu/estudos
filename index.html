@@ -13,33 +13,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&family=Nunito:wght@400;600;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="temas.css">
-<script>document.documentElement.dataset.tema=localStorage.getItem("estudos-tema")||"lilas";</script>
+<script>document.documentElement.dataset.tema=localStorage.getItem("estudos-tema")||"lilas";document.documentElement.dataset.icones=localStorage.getItem("estudos-icones")||"linha";</script>
 </head>
 <body>
 <header class="topo">
   <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
-  <h1>📚 Meus Estudos</h1>
+  <h1><span data-ic="materias"></span>Meus Estudos</h1>
   <span class="sync" id="syncStatus" title="Sincronização"></span>
 </header>
 <div class="layout">
   <nav class="menu" id="menu">
-    <a href="#painel">🏠 Painel</a>
-    <a href="#cronograma">🗓️ Cronograma</a>
-    <a href="#materias">📂 Matérias</a>
-    <a href="#conteudos">🎬 Aulas e conteúdos</a>
-    <a href="#sessoes">⏱️ Horas de estudo</a>
-    <a href="#questoes">✍️ Questões</a>
-    <a href="#revisoes">🔁 Revisões</a>
-    <a href="#flashcards">🃏 Flashcards</a>
-    <a href="#erros">📕 Caderno de erros</a>
-    <a href="#simulados">📝 Simulados</a>
-    <a href="#redacoes">🖋️ Redações</a>
-    <a href="#desempenho">📈 Desempenho</a>
-    <a href="#config">⚙️ Configurações</a>
+    <a href="#painel"><span data-ic="painel"></span>Painel</a>
+    <a href="#cronograma"><span data-ic="cronograma"></span>Cronograma</a>
+    <a href="#materias"><span data-ic="materias"></span>Matérias</a>
+    <a href="#conteudos"><span data-ic="conteudos"></span>Aulas e conteúdos</a>
+    <a href="#sessoes"><span data-ic="sessoes"></span>Horas de estudo</a>
+    <a href="#questoes"><span data-ic="questoes"></span>Questões</a>
+    <a href="#revisoes"><span data-ic="revisoes"></span>Revisões</a>
+    <a href="#flashcards"><span data-ic="flashcards"></span>Flashcards</a>
+    <a href="#erros"><span data-ic="erros"></span>Caderno de erros</a>
+    <a href="#simulados"><span data-ic="simulados"></span>Simulados</a>
+    <a href="#redacoes"><span data-ic="redacoes"></span>Redações</a>
+    <a href="#desempenho"><span data-ic="desempenho"></span>Desempenho</a>
+    <a href="#config"><span data-ic="config"></span>Configurações</a>
   </nav>
   <main id="main"></main>
 </div>
 <div id="aviso" class="aviso"></div>
+<script src="icones.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

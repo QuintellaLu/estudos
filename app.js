@@ -144,7 +144,7 @@ setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }
 const STATUS_CONT = ['A fazer', 'Estudando', 'Concluído'];
 const TELAS = {
   materias: {
-    titulo: 'Matérias', icone: '📂', col: 'materias', novo: 'Nova matéria',
+    titulo: 'Matérias', col: 'materias', novo: 'Nova matéria',
     ajuda: 'Cadastre aqui as matérias da faculdade e dos concursos. Elas aparecem em todas as outras telas.',
     campos: [
       { k: 'nome', l: 'Nome', req: 1 },
@@ -165,7 +165,7 @@ const TELAS = {
     semFiltroMateria: 1
   },
   conteudos: {
-    titulo: 'Aulas e conteúdos', icone: '🎬', col: 'conteudos', novo: 'Nova aula ou conteúdo',
+    titulo: 'Aulas e conteúdos', col: 'conteudos', novo: 'Nova aula ou conteúdo',
     ajuda: 'Liste as aulas e os assuntos de cada matéria. Ao marcar como “Concluído”, o site agenda revisões automáticas para daqui a 1, 7 e 30 dias.',
     campos: [
       { k: 'titulo', l: 'Aula ou assunto', req: 1 },
@@ -184,7 +184,7 @@ const TELAS = {
     aoSalvar: (x, antigo) => { if (x.status === 'Concluído' && antigo?.status !== 'Concluído') criarRevisoes(x); }
   },
   cronograma: {
-    titulo: 'Cronograma da semana', icone: '🗓️', col: 'cronograma', novo: 'Novo horário',
+    titulo: 'Cronograma da semana', col: 'cronograma', novo: 'Novo horário',
     ajuda: 'Monte sua semana: cada bloco é um horário fixo de estudo. Toque num bloco do quadro para editar.',
     campos: [
       { k: 'dia', l: 'Dia da semana', t: 'dia' },
@@ -200,7 +200,7 @@ const TELAS = {
     topo: () => quadroSemana()
   },
   sessoes: {
-    titulo: 'Horas de estudo', icone: '⏱️', col: 'sessoes', novo: 'Registrar estudo',
+    titulo: 'Horas de estudo', col: 'sessoes', novo: 'Registrar estudo',
     ajuda: 'Registre quanto tempo estudou. Isso alimenta os gráficos de horas e a sua sequência de dias.',
     campos: [
       { k: 'data', l: 'Data', t: 'data', req: 1 },
@@ -214,7 +214,7 @@ const TELAS = {
     det: x => x.notas
   },
   questoes: {
-    titulo: 'Questões', icone: '✍️', col: 'questoes', novo: 'Registrar questões',
+    titulo: 'Questões', col: 'questoes', novo: 'Registrar questões',
     ajuda: 'Anote cada bloco de questões que resolver: quantas fez e quantas acertou. Errou alguma importante? Use o Caderno de erros.',
     campos: [
       { k: 'data', l: 'Data', t: 'data', req: 1 },
@@ -230,7 +230,7 @@ const TELAS = {
     chips: x => { const p = pct(x.acertos, x.total); return [{ t: p + '%', c: p >= 70 ? 'ok' : p >= 50 ? 'alerta' : 'ruim' }, br(x.data), x.assunto, x.fonte]; }
   },
   revisoes: {
-    titulo: 'Revisões', icone: '🔁', col: 'revisoes', novo: 'Nova revisão',
+    titulo: 'Revisões', col: 'revisoes', novo: 'Nova revisão',
     ajuda: 'As revisões são criadas sozinhas quando você conclui um conteúdo (1, 7 e 30 dias depois). Você também pode criar à mão.',
     campos: [
       { k: 'titulo', l: 'O que revisar', req: 1 },
@@ -247,7 +247,7 @@ const TELAS = {
     ordem: (a, b) => (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (a.data || '').localeCompare(b.data || '')
   },
   erros: {
-    titulo: 'Caderno de erros', icone: '📕', col: 'erros', novo: 'Anotar erro',
+    titulo: 'Caderno de erros', col: 'erros', novo: 'Anotar erro',
     ajuda: 'Para cada questão que errou: o que caiu, por que errou e qual é o certo. Releia antes das provas.',
     campos: [
       { k: 'data', l: 'Data', t: 'data' },
@@ -266,7 +266,7 @@ const TELAS = {
     alternar: { l: 'Mostrar os já revisados', f: x => !x.revisado }
   },
   simulados: {
-    titulo: 'Simulados', icone: '📝', col: 'simulados', novo: 'Registrar simulado',
+    titulo: 'Simulados', col: 'simulados', novo: 'Registrar simulado',
     ajuda: 'Anote cada simulado ou prova antiga que fizer, para acompanhar a evolução.',
     campos: [
       { k: 'nome', l: 'Nome / prova', req: 1 },
@@ -285,7 +285,7 @@ const TELAS = {
     semFiltroMateria: 1
   },
   redacoes: {
-    titulo: 'Redações', icone: '🖋️', col: 'redacoes', novo: 'Registrar redação',
+    titulo: 'Redações', col: 'redacoes', novo: 'Registrar redação',
     ajuda: 'Guarde o tema, a nota e os comentários de cada redação ou discursiva.',
     campos: [
       { k: 'tema', l: 'Tema', req: 1 },
@@ -423,7 +423,7 @@ function listaHTML(p) {
 }
 function telaColecao(p) {
   const cfg = TELAS[p], s = est(p);
-  let h = `<h2>${cfg.icone || ''} ${esc(cfg.titulo)}</h2>`;
+  let h = `<h2>${ic(p)}${esc(cfg.titulo)}</h2>`;
   if (cfg.ajuda) h += `<p class="legenda">${esc(cfg.ajuda)}</p>`;
   if (p === 'materias') h += sugestoesMaterias();
   if (cfg.topo) h += cfg.topo();
@@ -465,7 +465,7 @@ const cardsParaHoje = () => vivos('cards').filter(c => !c.due || c.due <= hoje()
 function telaFlashcards() {
   const s = est('cards');
   const devidos = cardsParaHoje();
-  let h = `<h2>🃏 Flashcards</h2>
+  let h = `<h2>${ic('flashcards')}Flashcards</h2>
     <p class="legenda">Revisão espaçada no estilo do Anki: cartões que você acerta voltam cada vez mais tarde; os que erra voltam logo.</p>`;
   if (sessaoFlash && sessaoFlash.fila.length) {
     const c = pega('cards', sessaoFlash.fila[0]);
@@ -530,21 +530,21 @@ function telaPainel() {
     <li>Monte seu <a href="#cronograma">cronograma da semana</a>.</li>
     <li>Para usar em vários aparelhos, ligue a <a href="#config">sincronização</a>.</li></ol></div>` : ''}
   <div class="grade stats" style="margin-bottom:16px">
-    <div class="card"><div class="numero">${sequencia()} 🔥</div><div class="legenda">dias seguidos estudando</div></div>
+    <div class="card"><div class="numero">${ic('fogo')}${sequencia()}</div><div class="legenda">dias seguidos estudando</div></div>
     <div class="card"><div class="numero">${horas(min7)}</div><div class="legenda">estudadas nos últimos 7 dias</div></div>
     <div class="card"><div class="numero">${t7 ? pct(a7, t7) + '%' : '—'}</div><div class="legenda">de acerto em ${t7} questões (7 dias)</div></div>
   </div>
   <div class="grade" style="margin-bottom:16px">
-    <div class="card"><h3>🗓️ Hoje no cronograma</h3>${blocos.length ? blocos.map(b => `<div class="bloco" style="background:${esc(corMateria(b.materiaId))}">${esc(b.inicio)}${b.fim ? '–' + esc(b.fim) : ''} · ${esc(materia(b.materiaId)?.nome || '')}${b.atividade ? ' · ' + esc(b.atividade) : ''}</div>`).join('') : '<p class="legenda">Nada marcado para hoje.</p>'}
+    <div class="card"><h3>${ic('cronograma')}Hoje no cronograma</h3>${blocos.length ? blocos.map(b => `<div class="bloco" style="background:${esc(corMateria(b.materiaId))}">${esc(b.inicio)}${b.fim ? '–' + esc(b.fim) : ''} · ${esc(materia(b.materiaId)?.nome || '')}${b.atividade ? ' · ' + esc(b.atividade) : ''}</div>`).join('') : '<p class="legenda">Nada marcado para hoje.</p>'}
       <a href="#cronograma" class="legenda">ver semana</a></div>
-    <div class="card"><h3>🔁 Revisões para hoje (${revs.length})</h3>
+    <div class="card"><h3>${ic('revisoes')}Revisões para hoje (${revs.length})</h3>
       ${revs.slice(0, 6).map(r => `<div class="item ${r.data < hj ? 'atrasado' : 'hoje'}" style="margin-bottom:6px"><div class="corpo"><div class="tit">${esc(r.titulo)}</div><div class="chips">${chipHTML(mat(r.materiaId))}${r.data < hj ? chipHTML({ t: 'atrasada', c: 'ruim' }) : ''}</div></div><div class="acoes"><button class="btn peq ok" data-act="feita" data-p="revisoes" data-id="${r.id}">✓</button></div></div>`).join('') || '<p class="legenda">Tudo em dia! 🎉</p>'}
       ${revs.length > 6 ? `<a href="#revisoes" class="legenda">ver todas</a>` : ''}</div>
-    <div class="card"><h3>🃏 Flashcards</h3><div class="numero">${nCards}</div><div class="legenda">para revisar hoje</div>
+    <div class="card"><h3>${ic('flashcards')}Flashcards</h3><div class="numero">${nCards}</div><div class="legenda">para revisar hoje</div>
       <p><a class="btn sec" href="#flashcards">Abrir flashcards</a></p>
-      <h3 style="margin-top:14px">📕 Caderno de erros</h3><div class="legenda">${errosAbertos} erro(s) ainda não revisado(s)</div></div>
+      <h3 style="margin-top:14px">${ic('erros')}Caderno de erros</h3><div class="legenda">${errosAbertos} erro(s) ainda não revisado(s)</div></div>
   </div>
-  <div class="card"><h3>⚡ Registro rápido</h3>
+  <div class="card"><h3>${ic('raio')}Registro rápido</h3>
     <form class="form" data-form="rapido">
       ${campoHTML({ k: 'materiaId', l: 'Matéria', t: 'mat' }, '')}
       ${campoHTML({ k: 'minutos', l: 'Minutos estudados', t: 'num' }, '')}
@@ -591,7 +591,7 @@ function telaDesempenho() {
   const motivos = {}; vivos('erros').filter(e => e.data >= desde).forEach(e => { motivos[e.motivo || 'Outro'] = (motivos[e.motivo || 'Outro'] || 0) + 1; });
   const errosMat = ms.map(m => ({ l: m.nome, v: vivos('erros').filter(e => e.materiaId === m.id && e.data >= desde).length, cor: m.cor })).filter(x => x.v).sort((a, b) => b.v - a.v);
   const pior = acerto.filter(a => a.t >= 10)[0];
-  return `<h2>📈 Desempenho</h2>
+  return `<h2>${ic('desempenho')}Desempenho</h2>
   <div class="barra-acoes"><select data-filtro="periodo" data-p="desempenho">
     ${[['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 3 meses'], ['tudo', 'Desde o começo']].map(([v, l]) => `<option value="${v}" ${s.periodo === v ? 'selected' : ''}>${l}</option>`).join('')}
   </select></div>
@@ -611,13 +611,15 @@ function telaDesempenho() {
 /* ---------- sincronizar e backup ---------- */
 function telaConfig() {
   const urlToken = 'https://github.com/settings/tokens/new?scopes=gist&description=Site%20de%20estudos';
-  const temaAtual = document.documentElement.dataset.tema;
+  const temaAtual = document.documentElement.dataset.tema, icAtual = document.documentElement.dataset.icones;
   const temas = [['lilas', 'Caderno lilás', 'linear-gradient(120deg,#9b6fd6,#e48bb5)'], ['clinico', 'Clínico moderno', 'linear-gradient(120deg,#14213d 50%,#0f8b8d 50%)'], ['aconchego', 'Aconchegante', 'linear-gradient(120deg,#f6f0e6 50%,#c0674a 50%)']];
-  return `<h2>⚙️ Configurações</h2>
-  <div class="card"><h3>🎨 Visual do site</h3>
+  return `<h2>${ic('config')}Configurações</h2>
+  <div class="card"><h3>${ic('visual')}Visual do site</h3>
     <div class="barra-acoes" style="margin:0">${temas.map(([id, nome, fundo]) => `<button class="btn ${id === temaAtual ? '' : 'sec'}" data-act="tema" data-tema="${id}"><span class="bolinha" style="background:${fundo};width:14px;height:14px"></span>${nome}${id === temaAtual ? ' ✓' : ''}</button>`).join('')}</div>
+    <h3 style="margin-top:16px">Estilo dos ícones</h3>
+    <div class="barra-acoes" style="margin:0">${[['linha', 'Traço fino'], ['duo', 'Preenchido suave'], ['bolinha', 'Bolinhas coloridas'], ['emoji', 'Emojis']].map(([id, nome]) => `<button class="btn ${id === icAtual ? '' : 'sec'}" data-act="icones" data-icones="${id}">${nome}${id === icAtual ? ' ✓' : ''}</button>`).join('')}</div>
     <p class="legenda">O visual fica guardado em cada aparelho.</p></div>
-  <div class="card"><h3>☁️ Usar em vários aparelhos</h3>
+  <div class="card"><h3>${ic('nuvem')}Usar em vários aparelhos</h3>
   ${sync.token ? `<p>✅ Este aparelho está conectado. Seus dados ficam guardados num arquivo <b>privado</b> na sua conta do GitHub e se atualizam sozinhos.</p>
     <p class="legenda">Última sincronização: ${sync.ultima ? new Date(sync.ultima).toLocaleString('pt-BR') : 'ainda não'}${sync.erro ? `<br>⚠️ Último erro: ${esc(sync.erro)}` : ''}</p>
     <div class="barra-acoes"><button class="btn" data-act="syncagora">Sincronizar agora</button>
@@ -633,12 +635,12 @@ function telaConfig() {
     <form data-form="token" class="barra-acoes"><input type="password" name="token" placeholder="Cole aqui o código ghp_…" autocomplete="off" required>
     <button class="btn" type="submit">Conectar</button></form>`}
   </div>
-  <div class="card"><h3>💾 Cópia de segurança</h3>
+  <div class="card"><h3>${ic('backup')}Cópia de segurança</h3>
     <p class="legenda">Baixe um arquivo com todos os seus dados, ou carregue um arquivo baixado antes (ele é somado ao que já existe, nada é apagado).</p>
     <div class="barra-acoes"><button class="btn sec" data-act="exportar">Baixar cópia</button>
     <label class="btn sec" style="flex-direction:row">Carregar cópia<input type="file" accept=".json,application/json" id="importar" hidden></label></div>
   </div>
-  <div class="card"><h3>📱 Dica: ícone na tela do celular</h3>
+  <div class="card"><h3>${ic('celular')}Dica: ícone na tela do celular</h3>
     <p class="legenda">No celular, abra o site e use “Adicionar à tela de início” (no iPhone, pelo botão Compartilhar do Safari; no Android, pelo menu ⋮ do Chrome). Ele abre como um aplicativo.</p></div>`;
 }
 
@@ -648,6 +650,7 @@ function paginaAtual() { const p = location.hash.slice(1) || 'painel'; return (R
 function render() {
   const p = paginaAtual();
   $('#main').innerHTML = ROTAS[p] ? ROTAS[p]() : telaColecao(p);
+  if (!document.querySelector('.menu .ic')) pintaIcones();
   document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === '#' + p));
 }
 function telaDoForm(p) { return p === 'cards' ? 'flashcards' : p; }
@@ -692,6 +695,7 @@ $('#main').addEventListener('click', e => {
       linhas.forEach(l => { const i = l.indexOf('|'); if (i < 0) return; const f = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); if (f && v) { poe('cards', { id: uid(), materiaId: mid, frente: f, verso: v }); n++; } });
       aviso(n ? `${n} cartão(ões) adicionados` : 'Nenhuma linha no formato pergunta | resposta'); if (n) render(); break;
     }
+    case 'icones': localStorage.setItem('estudos-icones', b.dataset.icones); document.documentElement.dataset.icones = b.dataset.icones; pintaIcones(); render(); break;
     case 'tema': localStorage.setItem('estudos-tema', b.dataset.tema); document.documentElement.dataset.tema = b.dataset.tema; render(); break;
     case 'syncagora': sincronizar().then(render); break;
     case 'desconectar': if (confirm('Desconectar este aparelho? Os dados continuam salvos no GitHub e neste aparelho.')) { sync = {}; salvarConfigSync(); atualizaStatusSync(); render(); } break;

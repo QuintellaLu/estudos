@@ -38,3 +38,17 @@ input,select,textarea{border-radius:10px}
  [data-tema=aconchego]{--fundo:#1f1915;--card:#2a221d;--texto:#f1e7dc;--suave:#b3a291;--borda:#3a2f27;--pri:#e08a6b;--pri-claro:#3d2a22;--menu-fundo:#2a221d}
 }
 button,.btn{font-family:inherit}
+
+/* ===== Ícones ===== */
+.ic{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.18em;color:var(--pri);flex-shrink:0}
+.ic svg{width:100%;height:100%}
+.ic-emoji{width:auto;height:auto;vertical-align:baseline}
+.topo .ic,.menu a.ativo .ic{color:#fff}
+.menu a .ic{color:var(--pri)}
+[data-tema=clinico] .menu a .ic{color:#5eead4}
+[data-tema=clinico] .menu a.ativo .ic{color:#fff}
+.numero .ic{width:.8em;height:.8em;color:#f08a24}
+[data-icones=bolinha] .ic:not(.ic-emoji){box-sizing:content-box;width:.95em;height:.95em;padding:.3em;border-radius:50%;background:var(--ic,var(--pri));color:#fff !important;vertical-align:-.35em}
+[data-icones=bolinha] .menu a.ativo .ic{background:rgba(255,255,255,.25)}
+[data-icones=bolinha] .topo .ic{background:rgba(255,255,255,.2)}
+.ic-painel{--ic:#8b5cc7}.ic-cronograma{--ic:#3b7dd8}.ic-materias{--ic:#e48bb5}.ic-conteudos{--ic:#d35400}.ic-sessoes{--ic:#16a085}.ic-questoes{--ic:#2e8b57}.ic-revisoes{--ic:#d98b1c}.ic-flashcards{--ic:#8e44ad}.ic-erros{--ic:#c0392b}.ic-simulados{--ic:#2f5d8a}.ic-redacoes{--ic:#b03a7a}.ic-desempenho{--ic:#0f8b8d}.ic-config{--ic:#7f8c8d}.ic-fogo{--ic:#f08a24}.ic-raio{--ic:#e0a800}.ic-visual{--ic:#e48bb5}.ic-nuvem{--ic:#3b7dd8}.ic-backup{--ic:#16a085}.ic-celular{--ic:#7f8c8d}
