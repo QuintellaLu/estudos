@@ -1,0 +1,82 @@
+/* ===== Temas visuais ===== */
+:root{--fonte:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fonte-tit:var(--fonte);--sombra:0 1px 2px rgba(20,30,50,.05),0 4px 14px rgba(20,30,50,.06);--topo:var(--pri);--menu-fundo:var(--card);--menu-texto:var(--texto);--menu-ativo:var(--pri);--raio:14px}
+body{font-family:var(--fonte)}
+h1,h2,h3,.numero{font-family:var(--fonte-tit)}
+h2{font-size:1.6rem;letter-spacing:-.01em}
+.topo{background:var(--topo);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.card{border:0;box-shadow:var(--sombra)}
+.item{border:0;box-shadow:var(--sombra)}
+.menu{background:var(--menu-fundo);border-right:0;box-shadow:var(--sombra)}
+.menu a{color:var(--menu-texto);border-radius:10px;font-size:.95rem}
+.menu a.ativo{background:var(--menu-ativo);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.btn{border-radius:999px;font-weight:600;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+.numero{font-size:2.3rem}
+.dia{border:0;box-shadow:var(--sombra)}
+.chip{font-weight:500}
+input,select,textarea{border-radius:10px}
+
+/* R — Rosa (padrão da Veronica) */
+[data-tema=rosa]{--fundo:#fdf4f7;--card:#fff;--texto:#3a2430;--suave:#8d6f7d;--borda:#f5e1e9;--pri:#d6457f;--pri-claro:#fce7ef;
+ --fonte:"Nunito",system-ui,sans-serif;--fonte-tit:"Nunito",system-ui,sans-serif;--topo:linear-gradient(120deg,#e0558d,#f59ab8);--menu-ativo:linear-gradient(120deg,#e0558d,#ef7fa8);--raio:18px;--sombra:0 6px 20px rgba(214,69,127,.10)}
+[data-tema=rosa] h2{font-weight:800}
+
+/* A — Caderno lilás */
+[data-tema=lilas]{--fundo:#f7f3fb;--card:#fff;--texto:#2e2440;--suave:#7c6f90;--borda:#ece4f5;--pri:#8b5cc7;--pri-claro:#f0e7fa;
+ --fonte:"Nunito",system-ui,sans-serif;--fonte-tit:"Nunito",system-ui,sans-serif;--topo:linear-gradient(120deg,#9b6fd6,#e48bb5);--menu-ativo:linear-gradient(120deg,#9b6fd6,#c47ec9);--raio:18px;--sombra:0 6px 20px rgba(139,92,199,.10)}
+[data-tema=lilas] h2{font-weight:800}
+
+/* B — Clínico moderno */
+[data-tema=clinico]{--fundo:#f3f6f9;--card:#fff;--texto:#14213d;--suave:#64748b;--borda:#e2e8f0;--pri:#0f8b8d;--pri-claro:#e0f2f1;
+ --fonte:"Inter",system-ui,sans-serif;--fonte-tit:"Inter",system-ui,sans-serif;--topo:#14213d;--menu-fundo:#14213d;--menu-texto:#cbd5e1;--menu-ativo:#0f8b8d;--raio:12px}
+[data-tema=clinico] .menu a:hover{background:#1f2f52}
+[data-tema=clinico] h2{font-weight:700}
+
+/* C — Aconchegante */
+[data-tema=aconchego]{--fundo:#f6f0e6;--card:#fffdf8;--texto:#3b2f2a;--suave:#8a7a6d;--borda:#eadfcd;--pri:#c0674a;--pri-claro:#f6e4da;--ok:#6b8f5e;
+ --fonte:"Nunito Sans",system-ui,sans-serif;--fonte-tit:"Fraunces",Georgia,serif;--topo:#3b2f2a;--menu-fundo:#efe5d6;--menu-ativo:#c0674a;--raio:16px;--sombra:0 2px 12px rgba(90,60,30,.08)}
+[data-tema=aconchego] h2{font-weight:600}
+
+@media (prefers-color-scheme:dark){
+ [data-tema=rosa]{--fundo:#22141b;--card:#2e1c25;--texto:#f7e8ef;--suave:#c09fb0;--borda:#43293a;--pri:#f07aa8;--pri-claro:#45223a}
+ [data-tema=lilas]{--fundo:#1a1424;--card:#251d33;--texto:#efe8f7;--suave:#ab9fc0;--borda:#352a48;--pri:#b48ae8;--pri-claro:#33264a}
+ [data-tema=clinico]{--fundo:#0e1525;--card:#172036;--texto:#e2e8f0;--suave:#94a3b8;--borda:#24304a;--pri:#2cc5c7;--pri-claro:#13343a}
+ [data-tema=aconchego]{--fundo:#1f1915;--card:#2a221d;--texto:#f1e7dc;--suave:#b3a291;--borda:#3a2f27;--pri:#e08a6b;--pri-claro:#3d2a22;--menu-fundo:#2a221d}
+}
+button,.btn{font-family:inherit}
+
+/* ===== Ícones ===== */
+.ic{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.18em;color:var(--pri);flex-shrink:0}
+.ic svg{width:100%;height:100%}
+.ic-emoji{width:auto;height:auto;vertical-align:baseline}
+.topo .ic,.menu a.ativo .ic{color:#fff}
+.menu a .ic{color:var(--pri)}
+[data-tema=clinico] .menu a .ic{color:#5eead4}
+[data-tema=clinico] .menu a.ativo .ic{color:#fff}
+.numero .ic{width:.8em;height:.8em;color:#f08a24}
+[data-icones=bolinha] .ic:not(.ic-emoji){box-sizing:content-box;width:.95em;height:.95em;padding:.3em;border-radius:50%;background:var(--ic,var(--pri));color:#fff !important;vertical-align:-.35em}
+[data-icones=bolinha] .menu a.ativo .ic{background:rgba(255,255,255,.25)}
+[data-icones=bolinha] .topo .ic{background:rgba(255,255,255,.2)}
+.ic-painel{--ic:#8b5cc7}.ic-cronograma{--ic:#3b7dd8}.ic-materias{--ic:#e48bb5}.ic-conteudos{--ic:#d35400}.ic-sessoes{--ic:#16a085}.ic-questoes{--ic:#2e8b57}.ic-revisoes{--ic:#d98b1c}.ic-flashcards{--ic:#8e44ad}.ic-erros{--ic:#c0392b}.ic-simulados{--ic:#2f5d8a}.ic-redacoes{--ic:#b03a7a}.ic-desempenho{--ic:#0f8b8d}.ic-config{--ic:#7f8c8d}.ic-fogo{--ic:#f08a24}.ic-raio{--ic:#e0a800}.ic-visual{--ic:#e48bb5}.ic-nuvem{--ic:#3b7dd8}.ic-backup{--ic:#16a085}.ic-celular{--ic:#7f8c8d}
+.ic-mapas{--ic:#e05d8c}.ic-ia{--ic:#8b5cc7}
+
+/* ===== Mapas mentais ===== */
+.mapa-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.mapa-barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:50px;z-index:5;background:var(--fundo);padding:8px 0}
+.mapa-zoom{display:inline-flex;gap:4px;margin-left:auto}
+.mapa-area{position:relative;overflow:auto;height:calc(100vh - 250px);min-height:380px;background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);
+  background-image:radial-gradient(var(--borda) 1px,transparent 1px);background-size:22px 22px}
+.mapa-tamanho{position:relative}
+.mapa-tela{position:absolute;left:0;top:0;transform-origin:0 0}
+.mapa-tela svg{position:absolute;left:0;top:0;pointer-events:none}
+.no{position:absolute;max-width:220px;padding:7px 12px;border-radius:12px;background:var(--card);color:var(--texto);border:2px solid var(--cr,var(--pri));
+  font-size:.92rem;line-height:1.3;cursor:pointer;user-select:none;-webkit-user-select:none;white-space:pre-wrap;overflow-wrap:break-word;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:box-shadow .15s}
+.no.raiz{background:var(--pri);color:#fff;border-color:transparent;font-family:var(--fonte-tit);font-weight:700;font-size:1.15rem;padding:12px 20px;border-radius:18px;max-width:260px;text-align:center}
+.no.n1{background:var(--cr);color:#fff;border-color:transparent;font-weight:700}
+.no.sel{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--cr,var(--pri))}
+.no.raiz.sel{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--alerta)}
+.no .txt{display:inline-block;min-width:20px;outline:none}
+.no .txt:empty::before{content:'Nova ideia';opacity:.55}
+.no .txt[contenteditable=true]{cursor:text;user-select:text;-webkit-user-select:text;min-width:80px}
+.no .mais{margin-left:6px;font-size:.72rem;font-weight:700;background:rgba(0,0,0,.14);border-radius:10px;padding:1px 6px;vertical-align:1px}
+@media (max-width:800px){.mapa-area{height:calc(100vh - 300px)}.mapa-zoom{margin-left:0}}

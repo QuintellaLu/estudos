@@ -8,11 +8,11 @@
 const KEY = 'veronica-estudos-dados-v1';
 const SKEY = 'veronica-estudos-backup-v1';
 const ARQ = 'estudos-dados.json';
-const COLS = ['materias','conteudos','cronograma','sessoes','questoes','revisoes','cards','erros','simulados','redacoes'];
+const COLS = ['materias','conteudos','cronograma','sessoes','questoes','revisoes','cards','erros','simulados','redacoes','mapas'];
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const DIAS_CURTOS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const INTERVALOS_REVISAO = [1, 7, 30];
-const CORES = ['#1f7a6d','#c0392b','#2e8b57','#8e44ad','#d98b1c','#16a085','#d35400','#7f8c8d','#b03a7a','#3b7dd8'];
+const CORES = ['#d6457f','#c0392b','#2e8b57','#8e44ad','#d98b1c','#16a085','#d35400','#7f8c8d','#b03a7a','#3b7dd8'];
 
 /* ---------- utilidades ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -77,7 +77,7 @@ let timerSync = null, sincronizando = false, pendente = false;
 
 function statusSync(t) { $('#syncStatus').textContent = t; }
 function atualizaStatusSync() {
-  if (!sync.token) statusSync(ultimoBackup() ? '💾 backup em ' + br(ultimoBackup()).slice(0, 5) : '💾 sem backup ainda');
+  if (!sync.token) statusSync(ultimoBackup() ? 'backup em ' + br(ultimoBackup()).slice(0, 5) : 'sem backup ainda');
   else if (sync.ultima) statusSync('☁️ sincronizado ' + new Date(sync.ultima).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
   else statusSync('☁️ conectado');
 }
@@ -135,7 +135,7 @@ async function sincronizar() {
     if (pendente) { pendente = false; agendarSync(); }
   }
 }
-const formAberto = () => Object.values(ui).some(s => s.aberto) || !!sessaoFlash || !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('main form'));
+const formAberto = () => Object.values(ui).some(s => s.aberto) || !!sessaoFlash || !!(document.activeElement && (document.activeElement.isContentEditable || (document.activeElement.closest && document.activeElement.closest('main form'))));
 const canon = d => JSON.stringify(COLS.map(c => [...(d[c] || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
 setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 120000);
@@ -145,7 +145,7 @@ setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }
 const STATUS_CONT = ['A fazer', 'Estudando', 'Concluído'];
 const TELAS = {
   materias: {
-    titulo: 'Matérias', icone: '📂', col: 'materias', novo: 'Nova matéria',
+    titulo: 'Matérias', col: 'materias', novo: 'Nova matéria',
     ajuda: 'Cadastre aqui as matérias da faculdade. Elas aparecem em todas as outras telas.',
     campos: [
       { k: 'nome', l: 'Nome', req: 1 },
@@ -166,7 +166,7 @@ const TELAS = {
     semFiltroMateria: 1
   },
   conteudos: {
-    titulo: 'Aulas e conteúdos', icone: '🎬', col: 'conteudos', novo: 'Nova aula ou conteúdo',
+    titulo: 'Aulas e conteúdos', col: 'conteudos', novo: 'Nova aula ou conteúdo',
     ajuda: 'Liste as aulas e os assuntos de cada matéria. Ao marcar como “Concluído”, o site agenda revisões automáticas para daqui a 1, 7 e 30 dias.',
     campos: [
       { k: 'titulo', l: 'Aula ou assunto', req: 1 },
@@ -185,7 +185,7 @@ const TELAS = {
     aoSalvar: (x, antigo) => { if (x.status === 'Concluído' && antigo?.status !== 'Concluído') criarRevisoes(x); }
   },
   cronograma: {
-    titulo: 'Cronograma da semana', icone: '🗓️', col: 'cronograma', novo: 'Novo horário',
+    titulo: 'Cronograma da semana', col: 'cronograma', novo: 'Novo horário',
     ajuda: 'Monte sua semana: cada bloco é um horário fixo de estudo. Toque num bloco do quadro para editar.',
     campos: [
       { k: 'dia', l: 'Dia da semana', t: 'dia' },
@@ -201,7 +201,7 @@ const TELAS = {
     topo: () => quadroSemana()
   },
   sessoes: {
-    titulo: 'Horas de estudo', icone: '⏱️', col: 'sessoes', novo: 'Registrar estudo',
+    titulo: 'Horas de estudo', col: 'sessoes', novo: 'Registrar estudo',
     ajuda: 'Registre quanto tempo estudou. Isso alimenta os gráficos de horas e a sua sequência de dias.',
     campos: [
       { k: 'data', l: 'Data', t: 'data', req: 1 },
@@ -215,7 +215,7 @@ const TELAS = {
     det: x => x.notas
   },
   questoes: {
-    titulo: 'Questões', icone: '✍️', col: 'questoes', novo: 'Registrar questões',
+    titulo: 'Questões', col: 'questoes', novo: 'Registrar questões',
     ajuda: 'Anote cada bloco de questões que resolver: quantas fez e quantas acertou. Errou alguma importante? Use o Caderno de erros.',
     campos: [
       { k: 'data', l: 'Data', t: 'data', req: 1 },
@@ -231,7 +231,7 @@ const TELAS = {
     chips: x => { const p = pct(x.acertos, x.total); return [{ t: p + '%', c: p >= 70 ? 'ok' : p >= 50 ? 'alerta' : 'ruim' }, br(x.data), x.assunto, x.fonte]; }
   },
   revisoes: {
-    titulo: 'Revisões', icone: '🔁', col: 'revisoes', novo: 'Nova revisão',
+    titulo: 'Revisões', col: 'revisoes', novo: 'Nova revisão',
     ajuda: 'As revisões são criadas sozinhas quando você conclui um conteúdo (1, 7 e 30 dias depois). Você também pode criar à mão.',
     campos: [
       { k: 'titulo', l: 'O que revisar', req: 1 },
@@ -248,7 +248,7 @@ const TELAS = {
     ordem: (a, b) => (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (a.data || '').localeCompare(b.data || '')
   },
   erros: {
-    titulo: 'Caderno de erros', icone: '📕', col: 'erros', novo: 'Anotar erro',
+    titulo: 'Caderno de erros', col: 'erros', novo: 'Anotar erro',
     ajuda: 'Para cada questão que errou: o que caiu, por que errou e qual é o certo. Releia antes das provas.',
     campos: [
       { k: 'data', l: 'Data', t: 'data' },
@@ -267,7 +267,7 @@ const TELAS = {
     alternar: { l: 'Mostrar os já revisados', f: x => !x.revisado }
   },
   simulados: {
-    titulo: 'Simulados', icone: '📝', col: 'simulados', novo: 'Registrar simulado',
+    titulo: 'Simulados', col: 'simulados', novo: 'Registrar simulado',
     ajuda: 'Anote cada simulado ou prova antiga que fizer, para acompanhar a evolução.',
     campos: [
       { k: 'nome', l: 'Nome / prova', req: 1 },
@@ -286,7 +286,7 @@ const TELAS = {
     semFiltroMateria: 1
   },
   redacoes: {
-    titulo: 'Redações', icone: '🖋️', col: 'redacoes', novo: 'Registrar redação',
+    titulo: 'Redações', col: 'redacoes', novo: 'Registrar redação',
     ajuda: 'Guarde o tema, a nota e os comentários de cada redação ou discursiva.',
     campos: [
       { k: 'tema', l: 'Tema', req: 1 },
@@ -337,7 +337,7 @@ function campoHTML(f, v) {
     case 'data': inp = `<input type="date" name="${f.k}" id="${id}" value="${esc(v)}"${req}>`; break;
     case 'hora': inp = `<input type="time" name="${f.k}" id="${id}" value="${esc(v)}"${req}>`; break;
     case 'num': inp = `<input type="number" inputmode="decimal" step="any" min="0" name="${f.k}" id="${id}" value="${esc(v)}"${req}>`; break;
-    case 'cor': inp = `<input type="color" name="${f.k}" id="${id}" value="${esc(v || '#1f7a6d')}">`; break;
+    case 'cor': inp = `<input type="color" name="${f.k}" id="${id}" value="${esc(v || '#d6457f')}">`; break;
     case 'chk': return `<label class="chk"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}> ${esc(f.l)}</label>`;
     case 'opc': inp = `<select name="${f.k}" id="${id}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`; break;
     case 'dia': inp = `<select name="${f.k}" id="${id}">${DIAS.map((d, i) => `<option value="${i}" ${String(i) === String(v) ? 'selected' : ''}>${d}</option>`).join('')}</select>`; break;
@@ -355,7 +355,7 @@ function formHTML(p, item) {
   const cfg = TELAS[p];
   return `<div class="card"><h3>${item.id ? 'Editar' : esc(cfg.novo)}</h3>
     <form class="form" data-form="${p}" data-id="${item.id || ''}">
-      ${cfg.campos.map(f => campoHTML(f, item[f.k])).join('')}
+      ${cfg.campos.filter(f => !(item.id && f.soNovo)).map(f => campoHTML(f, item[f.k])).join('')}
       <div class="largo barra-acoes" style="margin:0">
         <button class="btn" type="submit">Salvar</button>
         <button class="btn sec" type="button" data-act="cancelar" data-p="${p}">Cancelar</button>
@@ -369,6 +369,7 @@ function lerForm(form, p) {
   const x = antigo ? { ...antigo } : { id: uid() };
   cfg.campos.forEach(f => {
     const el = form.elements[f.k];
+    if (!el) return;
     if (f.t === 'chk') x[f.k] = el.checked;
     else if (f.t === 'num') x[f.k] = el.value === '' ? '' : Number(el.value);
     else x[f.k] = el.value.trim();
@@ -424,7 +425,7 @@ function listaHTML(p) {
 }
 function telaColecao(p) {
   const cfg = TELAS[p], s = est(p);
-  let h = `<h2>${cfg.icone || ''} ${esc(cfg.titulo)}</h2>`;
+  let h = `<h2>${ic(p)}${esc(cfg.titulo)}</h2>`;
   if (cfg.ajuda) h += `<p class="legenda">${esc(cfg.ajuda)}</p>`;
   if (p === 'materias') h += sugestoesMaterias();
   if (cfg.topo) h += cfg.topo();
@@ -466,7 +467,7 @@ const cardsParaHoje = () => vivos('cards').filter(c => !c.due || c.due <= hoje()
 function telaFlashcards() {
   const s = est('cards');
   const devidos = cardsParaHoje();
-  let h = `<h2>🃏 Flashcards</h2>
+  let h = `<h2>${ic('flashcards')}Flashcards</h2>
     <p class="legenda">Revisão espaçada no estilo do Anki: cartões que você acerta voltam cada vez mais tarde; os que erra voltam logo.</p>`;
   if (sessaoFlash && sessaoFlash.fila.length) {
     const c = pega('cards', sessaoFlash.fila[0]);
@@ -531,21 +532,21 @@ function telaPainel() {
     <li>Monte seu <a href="#cronograma">cronograma da semana</a>.</li>
     <li>De vez em quando, baixe uma <a href="#config">cópia de segurança</a>.</li></ol></div>` : ''}
   <div class="grade stats" style="margin-bottom:16px">
-    <div class="card"><div class="numero">${sequencia()} 🔥</div><div class="legenda">dias seguidos estudando</div></div>
+    <div class="card"><div class="numero">${ic('fogo')}${sequencia()}</div><div class="legenda">dias seguidos estudando</div></div>
     <div class="card"><div class="numero">${horas(min7)}</div><div class="legenda">estudadas nos últimos 7 dias</div></div>
     <div class="card"><div class="numero">${t7 ? pct(a7, t7) + '%' : '—'}</div><div class="legenda">de acerto em ${t7} questões (7 dias)</div></div>
   </div>
   <div class="grade" style="margin-bottom:16px">
-    <div class="card"><h3>🗓️ Hoje no cronograma</h3>${blocos.length ? blocos.map(b => `<div class="bloco" style="background:${esc(corMateria(b.materiaId))}">${esc(b.inicio)}${b.fim ? '–' + esc(b.fim) : ''} · ${esc(materia(b.materiaId)?.nome || '')}${b.atividade ? ' · ' + esc(b.atividade) : ''}</div>`).join('') : '<p class="legenda">Nada marcado para hoje.</p>'}
+    <div class="card"><h3>${ic('cronograma')}Hoje no cronograma</h3>${blocos.length ? blocos.map(b => `<div class="bloco" style="background:${esc(corMateria(b.materiaId))}">${esc(b.inicio)}${b.fim ? '–' + esc(b.fim) : ''} · ${esc(materia(b.materiaId)?.nome || '')}${b.atividade ? ' · ' + esc(b.atividade) : ''}</div>`).join('') : '<p class="legenda">Nada marcado para hoje.</p>'}
       <a href="#cronograma" class="legenda">ver semana</a></div>
-    <div class="card"><h3>🔁 Revisões para hoje (${revs.length})</h3>
+    <div class="card"><h3>${ic('revisoes')}Revisões para hoje (${revs.length})</h3>
       ${revs.slice(0, 6).map(r => `<div class="item ${r.data < hj ? 'atrasado' : 'hoje'}" style="margin-bottom:6px"><div class="corpo"><div class="tit">${esc(r.titulo)}</div><div class="chips">${chipHTML(mat(r.materiaId))}${r.data < hj ? chipHTML({ t: 'atrasada', c: 'ruim' }) : ''}</div></div><div class="acoes"><button class="btn peq ok" data-act="feita" data-p="revisoes" data-id="${r.id}">✓</button></div></div>`).join('') || '<p class="legenda">Tudo em dia! 🎉</p>'}
       ${revs.length > 6 ? `<a href="#revisoes" class="legenda">ver todas</a>` : ''}</div>
-    <div class="card"><h3>🃏 Flashcards</h3><div class="numero">${nCards}</div><div class="legenda">para revisar hoje</div>
+    <div class="card"><h3>${ic('flashcards')}Flashcards</h3><div class="numero">${nCards}</div><div class="legenda">para revisar hoje</div>
       <p><a class="btn sec" href="#flashcards">Abrir flashcards</a></p>
-      <h3 style="margin-top:14px">📕 Caderno de erros</h3><div class="legenda">${errosAbertos} erro(s) ainda não revisado(s)</div></div>
+      <h3 style="margin-top:14px">${ic('erros')}Caderno de erros</h3><div class="legenda">${errosAbertos} erro(s) ainda não revisado(s)</div></div>
   </div>
-  <div class="card"><h3>⚡ Registro rápido</h3>
+  <div class="card"><h3>${ic('raio')}Registro rápido</h3>
     <form class="form" data-form="rapido">
       ${campoHTML({ k: 'materiaId', l: 'Matéria', t: 'mat' }, '')}
       ${campoHTML({ k: 'minutos', l: 'Minutos estudados', t: 'num' }, '')}
@@ -592,7 +593,7 @@ function telaDesempenho() {
   const motivos = {}; vivos('erros').filter(e => e.data >= desde).forEach(e => { motivos[e.motivo || 'Outro'] = (motivos[e.motivo || 'Outro'] || 0) + 1; });
   const errosMat = ms.map(m => ({ l: m.nome, v: vivos('erros').filter(e => e.materiaId === m.id && e.data >= desde).length, cor: m.cor })).filter(x => x.v).sort((a, b) => b.v - a.v);
   const pior = acerto.filter(a => a.t >= 10)[0];
-  return `<h2>📈 Desempenho</h2>
+  return `<h2>${ic('desempenho')}Desempenho</h2>
   <div class="barra-acoes"><select data-filtro="periodo" data-p="desempenho">
     ${[['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 3 meses'], ['tudo', 'Desde o começo']].map(([v, l]) => `<option value="${v}" ${s.periodo === v ? 'selected' : ''}>${l}</option>`).join('')}
   </select></div>
@@ -611,32 +612,48 @@ function telaDesempenho() {
 /* ---------- sincronizar e backup ---------- */
 function telaConfig() {
   const ub = ultimoBackup();
-  return `<h2>💾 Backup e troca de aparelho</h2>
-  <div class="card"><h3>Onde ficam seus dados</h3>
+  const temaAtual = document.documentElement.dataset.tema, icAtual = document.documentElement.dataset.icones;
+  const temas = [['rosa', 'Rosa', 'linear-gradient(120deg,#e0558d,#f59ab8)'], ['lilas', 'Caderno lilás', 'linear-gradient(120deg,#9b6fd6,#e48bb5)'], ['clinico', 'Clínico moderno', 'linear-gradient(120deg,#14213d 50%,#0f8b8d 50%)'], ['aconchego', 'Aconchegante', 'linear-gradient(120deg,#f6f0e6 50%,#c0674a 50%)']];
+  return `<h2>${ic('config')}Configurações e backup</h2>
+  <div class="card"><h3>${ic('visual')}Visual do site</h3>
+    <div class="barra-acoes" style="margin:0">${temas.map(([id, nome, fundo]) => `<button class="btn ${id === temaAtual ? '' : 'sec'}" data-act="tema" data-tema="${id}"><span class="bolinha" style="background:${fundo};width:14px;height:14px"></span>${nome}${id === temaAtual ? ' ✓' : ''}</button>`).join('')}</div>
+    <h3 style="margin-top:16px">Estilo dos ícones</h3>
+    <div class="barra-acoes" style="margin:0">${[['linha', 'Traço fino'], ['duo', 'Preenchido suave'], ['bolinha', 'Bolinhas coloridas'], ['emoji', 'Emojis']].map(([id, nome]) => `<button class="btn ${id === icAtual ? '' : 'sec'}" data-act="icones" data-icones="${id}">${nome}${id === icAtual ? ' ✓' : ''}</button>`).join('')}</div>
+    <p class="legenda">O visual fica guardado em cada aparelho.</p></div>
+  <div class="card"><h3>${ic('nuvem')}Onde ficam seus dados</h3>
     <p>Tudo o que você cadastra fica guardado <b>só neste aparelho</b>, dentro do navegador. Ninguém mais vê, nem precisa de conta ou senha.</p>
     <p class="legenda">Por isso vale baixar uma cópia de vez em quando (uma vez por semana é ótimo). Se o navegador for limpo ou o celular trocado, é com ela que você recupera tudo.</p>
     <p class="legenda">Último backup: <b>${ub ? br(ub) : 'ainda não fez'}</b></p>
   </div>
-  <div class="card"><h3>💾 Cópia de segurança</h3>
+  <div class="card"><h3>${ic('backup')}Cópia de segurança</h3>
     <p class="legenda">Baixe um arquivo com todos os seus dados, ou carregue um arquivo baixado antes (ele é somado ao que já existe, nada é apagado).</p>
     <div class="barra-acoes"><button class="btn" data-act="exportar">Baixar cópia</button>
     <label class="btn sec" style="flex-direction:row">Carregar cópia<input type="file" accept=".json,application/json" id="importar" hidden></label></div>
   </div>
-  <div class="card"><h3>🔄 Passar para outro aparelho</h3>
+  <div class="card"><h3>${ic('celular')}Passar para outro aparelho</h3>
     <ol class="passos">
       <li>No aparelho antigo, toque em <b>Baixar cópia</b>.</li>
       <li>Mande o arquivo para você mesma (WhatsApp, e-mail ou Drive).</li>
       <li>No aparelho novo, abra o site, venha nesta tela e toque em <b>Carregar cópia</b>, escolhendo esse arquivo.</li>
     </ol>
-    <p class="legenda">Os dados não se atualizam sozinhos entre aparelhos: o ideal é escolher um aparelho principal para estudar.</p></div>
-  <div class="card"><h3>📱 Dica: ícone na tela do celular</h3>
-    <p class="legenda">No celular, abra o site e use “Adicionar à tela de início” (no iPhone, pelo botão Compartilhar do Safari; no Android, pelo menu ⋮ do Chrome). Ele abre como um aplicativo.</p></div>`;
+    <p class="legenda">Os dados não se atualizam sozinhos entre aparelhos: o ideal é escolher um aparelho principal para estudar.</p>
+    <p class="legenda">Dica: no celular, use “Adicionar à tela de início” (no iPhone, pelo botão Compartilhar do Safari; no Android, pelo menu ⋮ do Chrome). Ele abre como um aplicativo.</p></div>`;
 }
 
 /* ---------- roteamento e eventos ---------- */
 const ROTAS = { painel: telaPainel, flashcards: telaFlashcards, desempenho: telaDesempenho, config: telaConfig };
 function paginaAtual() { const p = location.hash.slice(1) || 'painel'; return (ROTAS[p] || TELAS[p]) ? p : 'painel'; }
 function render() {
+  if (!document.querySelector('.menu .ic')) pintaIcones();
+  const h = location.hash.slice(1);
+  if (h.startsWith('mapa/')) {
+    const id = h.slice(5);
+    if (mapaAtualId !== id) { mapaAtualId = id; mapaSel = null; mapaCentrar = true; mapaAjustar = true; mapaColar = false; }
+    $('#main').innerHTML = telaMapa();
+    document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === '#mapas'));
+    desenharMapa();
+    return;
+  }
   const p = paginaAtual();
   $('#main').innerHTML = ROTAS[p] ? ROTAS[p]() : telaColecao(p);
   document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === '#' + p));
@@ -650,7 +667,15 @@ $('#main').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const { act, p, id } = b.dataset;
   const cfg = TELAS[p];
+  if (act && act.startsWith('m-')) return acaoMapa(act, b);
   switch (act) {
+    case 'abrirmapa': location.hash = 'mapa/' + id; break;
+    case 'copiarpedido': {
+      const assunto = $('#assuntoIA').value.trim(); est('mapas').assuntoIA = assunto;
+      const txt = pedidoIA(assunto, est('mapas').mat ? nomeMateria(est('mapas').mat) : '');
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => aviso('Pedido copiado! Agora cole no Claude 👍'), () => { prompt('Copie o pedido abaixo:', txt); });
+      break;
+    }
     case 'novo': Object.assign(est(p), { aberto: true, edit: null }); render(); window.scrollTo(0, 0); break;
     case 'editar': Object.assign(est(p), { aberto: true, edit: id }); render(); window.scrollTo(0, 0); break;
     case 'cancelar': Object.assign(est(p), { aberto: false, edit: null }); render(); break;
@@ -683,6 +708,8 @@ $('#main').addEventListener('click', e => {
       linhas.forEach(l => { const i = l.indexOf('|'); if (i < 0) return; const f = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); if (f && v) { poe('cards', { id: uid(), materiaId: mid, frente: f, verso: v }); n++; } });
       aviso(n ? `${n} cartão(ões) adicionados` : 'Nenhuma linha no formato pergunta | resposta'); if (n) render(); break;
     }
+    case 'icones': localStorage.setItem('veronica-icones', b.dataset.icones); document.documentElement.dataset.icones = b.dataset.icones; pintaIcones(); render(); break;
+    case 'tema': localStorage.setItem('veronica-tema', b.dataset.tema); document.documentElement.dataset.tema = b.dataset.tema; render(); break;
     case 'syncagora': sincronizar().then(render); break;
     case 'desconectar': if (confirm('Desconectar este aparelho? Os dados continuam salvos no GitHub e neste aparelho.')) { sync = {}; salvarConfigSync(); atualizaStatusSync(); render(); } break;
     case 'exportar': {
@@ -743,6 +770,4 @@ $('#main').addEventListener('change', e => {
   }
 });
 
-atualizaStatusSync();
-render();
-sincronizar();
+window.addEventListener('DOMContentLoaded', () => { atualizaStatusSync(); render(); sincronizar(); });

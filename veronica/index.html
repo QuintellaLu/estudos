@@ -4,38 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudos da Veronica</title>
-<meta name="theme-color" content="#1f7a6d">
+<meta name="theme-color" content="#d6457f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Veronica">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone.svg">
-<link rel="stylesheet" href="estilo.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&family=Nunito:wght@400;600;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="temas.css?v=5">
+<script>document.documentElement.dataset.tema=localStorage.getItem("veronica-tema")||"rosa";document.documentElement.dataset.icones=localStorage.getItem("veronica-icones")||"linha";</script>
 </head>
 <body>
 <header class="topo">
   <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
-  <h1>🩺 Estudos da Veronica</h1>
+  <h1><span data-ic="materias"></span>Estudos da Veronica</h1>
   <span class="sync" id="syncStatus" title="Cópia de segurança"></span>
 </header>
 <div class="layout">
   <nav class="menu" id="menu">
-    <a href="#painel">🏠 Painel</a>
-    <a href="#cronograma">🗓️ Cronograma</a>
-    <a href="#materias">📂 Matérias</a>
-    <a href="#conteudos">🎬 Aulas e conteúdos</a>
-    <a href="#sessoes">⏱️ Horas de estudo</a>
-    <a href="#questoes">✍️ Questões</a>
-    <a href="#revisoes">🔁 Revisões</a>
-    <a href="#flashcards">🃏 Flashcards</a>
-    <a href="#erros">📕 Caderno de erros</a>
-    <a href="#simulados">📝 Simulados</a>
-    <a href="#desempenho">📈 Desempenho</a>
-    <a href="#config">💾 Backup e troca de aparelho</a>
+    <a href="#painel"><span data-ic="painel"></span>Painel</a>
+    <a href="#cronograma"><span data-ic="cronograma"></span>Cronograma</a>
+    <a href="#materias"><span data-ic="materias"></span>Matérias</a>
+    <a href="#conteudos"><span data-ic="conteudos"></span>Aulas e conteúdos</a>
+    <a href="#sessoes"><span data-ic="sessoes"></span>Horas de estudo</a>
+    <a href="#questoes"><span data-ic="questoes"></span>Questões</a>
+    <a href="#revisoes"><span data-ic="revisoes"></span>Revisões</a>
+    <a href="#flashcards"><span data-ic="flashcards"></span>Flashcards</a>
+    <a href="#mapas"><span data-ic="mapas"></span>Mapas mentais</a>
+    <a href="#erros"><span data-ic="erros"></span>Caderno de erros</a>
+    <a href="#simulados"><span data-ic="simulados"></span>Simulados</a>
+    <a href="#desempenho"><span data-ic="desempenho"></span>Desempenho</a>
+    <a href="#config"><span data-ic="config"></span>Configurações e backup</a>
   </nav>
   <main id="main"></main>
 </div>
 <div id="aviso" class="aviso"></div>
-<script src="app.js"></script>
+<script src="icones.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="mapas.js?v=5"></script>
 </body>
 </html>
