@@ -49,6 +49,35 @@ function poe(c, item) {
 }
 function apaga(c, id) { poe(c, { id, deleted: true }); }
 
+/* ---------- matérias e horários do semestre (2026/2), já carregados na primeira visita ---------- */
+(function sementeSemestre() {
+  const FLAG = 'veronica-semente-2026-2';
+  if (localStorage.getItem(FLAG)) return;
+  const t = '2026-01-01T00:00:00.000Z'; // data antiga: qualquer edição dela ou backup carregado vence
+  const M = [
+    ['sem-med', 'Semiologia Médica', 'Ciclo clínico', '#d6457f', 'SEM MED · Prática 2 · PR 5 · SL 550-A'],
+    ['sem-ped', 'Semiologia Médica Pediátrica', 'Ciclo clínico', '#8e44ad', 'SEM PED E PEU · Prática 1 · PR 5 · SL 550'],
+    ['cien-ino', 'Ciência, Inovação e Empreendedorismo', 'Outro', '#3b7dd8', 'CIEN INO EMPRE · PR 4 · SL 414'],
+    ['pat-aplic', 'Patologia Aplicada', 'Ciclo clínico', '#c0392b', 'PAT APLIC · Prática 1 · PR 5 · SL 550-B'],
+    ['gen-cito', 'Genética', 'Ciclo básico', '#16a085', 'GEN CITO · Prática 1 · PR 5 · SL 554'],
+    ['intel-emoc', 'Inteligência Emocional', 'Outro', '#d98b1c', 'INTEL EMOC · optativa'],
+    ['med-fam', 'Medicina de Família IV', 'Ciclo clínico', '#2e8b57', 'MED FAM IV · Prática 1 · PR 4 · SL 409']
+  ];
+  const sala = { 'sem-med': 'PR 5 · SL 550-A', 'sem-ped': 'PR 5 · SL 550', 'cien-ino': 'PR 4 · SL 414', 'pat-aplic': 'PR 5 · SL 550-B', 'gen-cito': 'PR 5 · SL 554', 'intel-emoc': '', 'med-fam': 'PR 4 · SL 409' };
+  const H = [ // dia (1=seg), início, fim, matéria
+    [1, '10:06', '12:00', 'sem-med'], [1, '13:30', '17:30', 'sem-med'],
+    [2, '08:00', '12:00', 'sem-med'], [2, '13:30', '17:30', 'cien-ino'],
+    [3, '08:00', '12:00', 'pat-aplic'], [3, '13:30', '17:30', 'sem-ped'],
+    [4, '08:00', '12:00', 'med-fam'], [4, '13:30', '17:30', 'gen-cito'],
+    [5, '08:00', '12:00', 'intel-emoc']
+  ];
+  const ja = c => new Set(db[c].map(x => x.id));
+  const jm = ja('materias'), jc = ja('cronograma');
+  M.forEach(([id, nome, area, cor, notas]) => { if (!jm.has('m-' + id)) db.materias.push({ id: 'm-' + id, nome, area, cor, notas, updatedAt: t }); });
+  H.forEach(([dia, inicio, fim, m]) => { const id = `h-${dia}-${inicio.replace(':', '')}`; if (!jc.has(id)) db.cronograma.push({ id, dia: String(dia), inicio, fim, materiaId: 'm-' + m, atividade: 'Aula' + (sala[m] ? ' · ' + sala[m] : ''), updatedAt: t }); });
+  gravarLocal(); localStorage.setItem(FLAG, '1');
+})();
+
 // junta duas versões dos dados: para cada item fica a versão editada por último
 function juntar(a, b) {
   const r = normaliza({});
