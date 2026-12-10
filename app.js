@@ -611,7 +611,12 @@ function telaDesempenho() {
 /* ---------- sincronizar e backup ---------- */
 function telaConfig() {
   const urlToken = 'https://github.com/settings/tokens/new?scopes=gist&description=Site%20de%20estudos';
-  return `<h2>⚙️ Sincronizar e backup</h2>
+  const temaAtual = document.documentElement.dataset.tema;
+  const temas = [['lilas', 'Caderno lilás', 'linear-gradient(120deg,#9b6fd6,#e48bb5)'], ['clinico', 'Clínico moderno', 'linear-gradient(120deg,#14213d 50%,#0f8b8d 50%)'], ['aconchego', 'Aconchegante', 'linear-gradient(120deg,#f6f0e6 50%,#c0674a 50%)']];
+  return `<h2>⚙️ Configurações</h2>
+  <div class="card"><h3>🎨 Visual do site</h3>
+    <div class="barra-acoes" style="margin:0">${temas.map(([id, nome, fundo]) => `<button class="btn ${id === temaAtual ? '' : 'sec'}" data-act="tema" data-tema="${id}"><span class="bolinha" style="background:${fundo};width:14px;height:14px"></span>${nome}${id === temaAtual ? ' ✓' : ''}</button>`).join('')}</div>
+    <p class="legenda">O visual fica guardado em cada aparelho.</p></div>
   <div class="card"><h3>☁️ Usar em vários aparelhos</h3>
   ${sync.token ? `<p>✅ Este aparelho está conectado. Seus dados ficam guardados num arquivo <b>privado</b> na sua conta do GitHub e se atualizam sozinhos.</p>
     <p class="legenda">Última sincronização: ${sync.ultima ? new Date(sync.ultima).toLocaleString('pt-BR') : 'ainda não'}${sync.erro ? `<br>⚠️ Último erro: ${esc(sync.erro)}` : ''}</p>
@@ -687,6 +692,7 @@ $('#main').addEventListener('click', e => {
       linhas.forEach(l => { const i = l.indexOf('|'); if (i < 0) return; const f = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); if (f && v) { poe('cards', { id: uid(), materiaId: mid, frente: f, verso: v }); n++; } });
       aviso(n ? `${n} cartão(ões) adicionados` : 'Nenhuma linha no formato pergunta | resposta'); if (n) render(); break;
     }
+    case 'tema': localStorage.setItem('estudos-tema', b.dataset.tema); document.documentElement.dataset.tema = b.dataset.tema; render(); break;
     case 'syncagora': sincronizar().then(render); break;
     case 'desconectar': if (confirm('Desconectar este aparelho? Os dados continuam salvos no GitHub e neste aparelho.')) { sync = {}; salvarConfigSync(); atualizaStatusSync(); render(); } break;
     case 'exportar': {

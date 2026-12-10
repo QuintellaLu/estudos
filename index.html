@@ -10,7 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&family=Nunito:wght@400;600;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="temas.css">
+<script>document.documentElement.dataset.tema=localStorage.getItem("estudos-tema")||"lilas";</script>
 </head>
 <body>
 <header class="topo">
@@ -32,7 +35,7 @@
     <a href="#simulados">📝 Simulados</a>
     <a href="#redacoes">🖋️ Redações</a>
     <a href="#desempenho">📈 Desempenho</a>
-    <a href="#config">⚙️ Sincronizar e backup</a>
+    <a href="#config">⚙️ Configurações</a>
   </nav>
   <main id="main"></main>
 </div>
