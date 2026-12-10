@@ -8,7 +8,7 @@
 const KEY = 'estudos-dados-v1';
 const SKEY = 'estudos-sync-v1';
 const ARQ = 'estudos-dados.json';
-const COLS = ['materias','conteudos','cronograma','sessoes','questoes','revisoes','cards','erros','simulados','redacoes'];
+const COLS = ['materias','conteudos','cronograma','sessoes','questoes','revisoes','cards','erros','simulados','redacoes','mapas'];
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const DIAS_CURTOS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const INTERVALOS_REVISAO = [1, 7, 30];
@@ -134,7 +134,7 @@ async function sincronizar() {
     if (pendente) { pendente = false; agendarSync(); }
   }
 }
-const formAberto = () => Object.values(ui).some(s => s.aberto) || !!sessaoFlash || !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('main form'));
+const formAberto = () => Object.values(ui).some(s => s.aberto) || !!sessaoFlash || !!(document.activeElement && (document.activeElement.isContentEditable || (document.activeElement.closest && document.activeElement.closest('main form'))));
 const canon = d => JSON.stringify(COLS.map(c => [...(d[c] || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
 setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 120000);
@@ -354,7 +354,7 @@ function formHTML(p, item) {
   const cfg = TELAS[p];
   return `<div class="card"><h3>${item.id ? 'Editar' : esc(cfg.novo)}</h3>
     <form class="form" data-form="${p}" data-id="${item.id || ''}">
-      ${cfg.campos.map(f => campoHTML(f, item[f.k])).join('')}
+      ${cfg.campos.filter(f => !(item.id && f.soNovo)).map(f => campoHTML(f, item[f.k])).join('')}
       <div class="largo barra-acoes" style="margin:0">
         <button class="btn" type="submit">Salvar</button>
         <button class="btn sec" type="button" data-act="cancelar" data-p="${p}">Cancelar</button>
@@ -368,6 +368,7 @@ function lerForm(form, p) {
   const x = antigo ? { ...antigo } : { id: uid() };
   cfg.campos.forEach(f => {
     const el = form.elements[f.k];
+    if (!el) return;
     if (f.t === 'chk') x[f.k] = el.checked;
     else if (f.t === 'num') x[f.k] = el.value === '' ? '' : Number(el.value);
     else x[f.k] = el.value.trim();
@@ -648,9 +649,18 @@ function telaConfig() {
 const ROTAS = { painel: telaPainel, flashcards: telaFlashcards, desempenho: telaDesempenho, config: telaConfig };
 function paginaAtual() { const p = location.hash.slice(1) || 'painel'; return (ROTAS[p] || TELAS[p]) ? p : 'painel'; }
 function render() {
+  if (!document.querySelector('.menu .ic')) pintaIcones();
+  const h = location.hash.slice(1);
+  if (h.startsWith('mapa/')) {
+    const id = h.slice(5);
+    if (mapaAtualId !== id) { mapaAtualId = id; mapaSel = null; mapaCentrar = true; mapaAjustar = true; mapaColar = false; }
+    $('#main').innerHTML = telaMapa();
+    document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === '#mapas'));
+    desenharMapa();
+    return;
+  }
   const p = paginaAtual();
   $('#main').innerHTML = ROTAS[p] ? ROTAS[p]() : telaColecao(p);
-  if (!document.querySelector('.menu .ic')) pintaIcones();
   document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.getAttribute('href') === '#' + p));
 }
 function telaDoForm(p) { return p === 'cards' ? 'flashcards' : p; }
@@ -662,7 +672,15 @@ $('#main').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const { act, p, id } = b.dataset;
   const cfg = TELAS[p];
+  if (act && act.startsWith('m-')) return acaoMapa(act, b);
   switch (act) {
+    case 'abrirmapa': location.hash = 'mapa/' + id; break;
+    case 'copiarpedido': {
+      const assunto = $('#assuntoIA').value.trim(); est('mapas').assuntoIA = assunto;
+      const txt = pedidoIA(assunto, est('mapas').mat ? nomeMateria(est('mapas').mat) : '');
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => aviso('Pedido copiado! Agora cole no Claude 👍'), () => { prompt('Copie o pedido abaixo:', txt); });
+      break;
+    }
     case 'novo': Object.assign(est(p), { aberto: true, edit: null }); render(); window.scrollTo(0, 0); break;
     case 'editar': Object.assign(est(p), { aberto: true, edit: id }); render(); window.scrollTo(0, 0); break;
     case 'cancelar': Object.assign(est(p), { aberto: false, edit: null }); render(); break;
@@ -756,6 +774,4 @@ $('#main').addEventListener('change', e => {
   }
 });
 
-atualizaStatusSync();
-render();
-sincronizar();
+window.addEventListener('DOMContentLoaded', () => { atualizaStatusSync(); render(); sincronizar(); });
